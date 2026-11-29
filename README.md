@@ -73,3 +73,14 @@ din fiecare folder — contează, unele module se bazează pe cele dinainte.
 - Restaurare (doar la nevoie, cu acordul Madei): din fișierul JSON se ia rândul dorit (după `id`) și se trimite
   `PATCH /rest/v1/offers?id=eq.<id>` cu `{notes: <notes din backup>}` (logat în admin). Se restaurează rând cu rând,
   niciodată tot tabelul orbește. Rândul `assoc` e criptat: se restaurează ca atare și se deschide cu aceeași parolă.
+
+## Backup incremental al întregului ecosistem (de la 29.11.2026)
+- Scriptul Google „WattMusic Backup Admin” v2: codul e în `tools/apps-script-backup.gs` (fără parole).
+  La fiecare rulare compară amprenta fiecărei componente și salvează **doar ce s-a schimbat** în
+  Drive → „WattMusic – Backup admin (privat)” → `incremental/AAAA-LL-ZZ_HH-MM/`:
+  `db_<tabel>.json` (toate tabelele Supabase), `wp_pagini.json` (toate paginile site-ului), `github_<commit>.zip`.
+- `ULTIMA-STARE.json` (în folderul principal) arată, pentru fiecare componentă, cel mai nou fișier – de acolo pornește restaurarea.
+- `JURNAL-BACKUP.txt` – ce s-a salvat la fiecare rulare.
+- Structura bazei de date (tabele, funcții RPC, reguli RLS): `tools/supabase-schema-export.sql`, rulat în
+  Supabase → SQL Editor; rezultatul se salvează în același folder Drive (`schema-supabase_AAAA-LL-ZZ.sql`).
+- Ghidul complet de refacere pe un laptop nou: documentul „Plan de refacere WattMusic” din același folder Drive.
