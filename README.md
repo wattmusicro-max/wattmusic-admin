@@ -42,6 +42,7 @@ din fiecare folder — contează, unele module se bazează pe cele dinainte.
 - `18-contracte-semnate` – tabul Contracte semnate (documente Drive + bani)
 - `19-whatsapp-web` – pe laptop deschide WhatsApp Web direct (emoji corecte)
 - `20-backup-zilnic` – backup zilnic al datelor în Drive (scriptul Google „WattMusic Backup Admin”)
+- `21-discount` – buton „Discount” pe ofertă: sumă în euro scăzută din fiecare pachet (coloana `offers.discount`)
 
 ## Cum se publică o modificare
 

@@ -19,3 +19,4 @@
 18-contracte-semnate.html
 19-whatsapp-web.html
 20-backup-zilnic.html
+21-discount.html
