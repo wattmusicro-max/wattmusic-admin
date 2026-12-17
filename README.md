@@ -22,6 +22,7 @@ din fiecare folder — contează, unele module se bazează pe cele dinainte.
 - `30-social-snap` – instantaneu cu postările din social media
 - `40-kpi` – Statistici & KPI
 - `50-asociate`, `51-asociate-ui`, `52-asociate-sold` – Asociate (criptat cu parolă), interfața și soldul
+- `50-asociate`, `51-asociate-ui`, `52-asociate-sold` – Asociate (criptat cu parolă), interfața și soldul
 - `60-deal-trupe` – Deal trupe
 
 ### Module – oferte (`src/oferte`)

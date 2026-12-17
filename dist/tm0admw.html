@@ -761,4 +761,51 @@ window.WM_ASOC_UI=function(el,DATA,save){
  function go(){var n=new Date();D.upd=('0'+n.getDate()).slice(-2)+'.'+('0'+(n.getMonth()+1)).slice(-2)+'.'+n.getFullYear();save(D).then(draw).catch(function(){var e=el.querySelector('.er');if(e)e.textContent='Nu s-a salvat. Deblochează din nou secțiunea.'})}
  draw();loadAuto()};
 })();
+</script><!-- wm-asoc-vechi (17.12.2026): calculele Mada–Elena dinainte de aplicație. Datele NU sunt în cod: stau criptate în registrul Asociate (DATA.old). -->
+<style>
+#wmAs .ov{margin-top:26px;border-top:2px solid #16161a;padding-top:16px}
+#wmAs .ov h3{margin:18px 0 8px;font:700 15px/1.3 "Lexend Deca",sans-serif;display:flex;justify-content:space-between;gap:10px}
+#wmAs .ov h3 span{font-weight:500;color:#6b6b76}
+#wmAs .ov .k{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 6px}
+#wmAs .ov .k div{background:#fff;border:1px solid #e6e6ea;border-radius:14px;padding:12px 14px}
+#wmAs .ov .k small{display:block;font-size:12px;color:#6b6b76}
+#wmAs .ov .k b{display:block;font:700 20px/1.2 "Lexend Deca",sans-serif;margin-top:2px}
+#wmAs .ov .k .big{background:#fff8cc;border-color:#f0dc6a}
+#wmAs .ov .k .big b{font-size:26px}
+#wmAs .ov .rg{border:1px solid #cfcfd4;background:#fff;border-radius:8px;padding:3px 10px;font:12px "Open Sans",sans-serif;cursor:pointer;white-space:nowrap}
+#wmAs .ov .dn td{color:#8a8a94}
+#wmAs .ov .dn td b{font-weight:600}
+</style>
+<script>
+(function(){
+var base=window.WM_ASOC_UI;if(!base)return;
+function eur(n){return (Math.round((+n||0)*100)/100).toLocaleString('ro-RO')+' €'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function nid(){return 'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+var HOST=null,SAVE=null,FALL=null;
+function cur(){return (window.WM_ASOC&&window.WM_ASOC.get&&window.WM_ASOC.get())||FALL}
+function old(){var D=cur();return D&&D.old&&D.old.rows?D.old:null}
+function put(o){var D=cur();if(!D||!SAVE)return Promise.reject('locked');var n=new Date();o.upd=('0'+n.getDate()).slice(-2)+'.'+('0'+(n.getMonth()+1)).slice(-2)+'.'+n.getFullYear();D.old=o;return SAVE(D).then(draw)}
+function tbl(rows){return '<div class="tw"><table><thead><tr><th>Data</th><th>Trupa</th><th>Total</th><th>Deal trupă</th><th>Comision</th><th>Cine a încasat</th><th>De recuperat</th><th></th></tr></thead><tbody>'+
+ (rows.length?rows.map(function(r){return '<tr'+(r.done?' class="dn"':'')+'><td>'+esc(r.date)+'</td><td><b>'+esc(r.band)+'</b></td><td class="n">'+(r.total?eur(r.total):'–')+'</td><td class="n">'+(r.deal?eur(r.deal):'–')+'</td><td class="n">'+(r.com?eur(r.com):'–')+'</td><td>'+esc(r.note)+'</td><td class="n"><b>'+(r.cur==='lei'?(+r.amt).toLocaleString('ro-RO')+' lei':eur(r.amt))+'</b></td><td style="white-space:nowrap"><button type="button" class="rg" data-rg="'+esc(r.id)+'">'+(r.done?'Redeschide':'Reglat')+'</button> <button type="button" class="x" data-ox="'+esc(r.id)+'" title="Șterge">×</button></td></tr>'}).join(''):'<tr><td colspan="8" class="hint">Nimic aici.</td></tr>')+'</tbody></table></div>'}
+function draw(){if(!HOST)return;var o=old();
+ if(!o){HOST.innerHTML='<div class="ov"><h3>Calcule dinainte de aplicație</h3><div class="hint">Încă nu sunt introduse.</div></div>';return}
+ var R=o.rows,op=function(s,c){return R.filter(function(r){return !r.done&&r.side===s&&(r.cur||'eur')===c})},sm=function(a){return a.reduce(function(s,r){return s+(+r.amt||0)},0)};
+ var eE=sm(op('E','eur').filter(function(r){return r.kind!=='alt'})),eM=sm(op('M','eur').filter(function(r){return r.kind!=='alt'})),xE=sm(op('E','eur').filter(function(r){return r.kind==='alt'})),xM=sm(op('M','eur').filter(function(r){return r.kind==='alt'}));
+ var net=eE+xE-eM-xM,lE=sm(op('E','lei')),lM=sm(op('M','lei')),lei=lM-lE;
+ var ev=function(s){return R.filter(function(r){return !r.done&&r.side===s&&r.kind!=='alt'&&(r.cur||'eur')==='eur'})},alt=R.filter(function(r){return !r.done&&(r.kind==='alt'||r.cur==='lei')}),dn=R.filter(function(r){return r.done});
+ HOST.innerHTML='<div class="ov"><h3>Calcule dinainte de aplicație <span>'+(o.upd?'actualizat '+esc(o.upd):'')+'</span></h3>'+
+ '<div class="k"><div class="big"><small>'+(Math.abs(net)<0.5?'Sunteți chit':net>0?'Elena are de recuperat, total':'Mada are de recuperat, total')+'</small><b>'+eur(Math.abs(net))+'</b></div><div><small>Elena, din evenimente</small><b>'+eur(eE)+'</b></div><div><small>Mada, din evenimente</small><b>'+eur(eM)+'</b></div><div><small>Alte sume (împrumut etc.)</small><b>'+eur(xE-xM)+'</b></div>'+(lE||lM?'<div><small>Separat, în lei ('+(lei>=0?'Mada':'Elena')+' de recuperat)</small><b>'+Math.abs(lei).toLocaleString('ro-RO')+' lei</b></div>':'')+'</div>'+
+ '<div class="hint">Total = ce are Elena de recuperat (evenimente + alte sume) − ce are Mada de recuperat. Sumele în lei nu intră în total. Nu se adună la soldul din contracte de mai sus.</div>'+
+ '<h3>Elena are de recuperat <span>'+eur(eE)+'</span></h3>'+tbl(ev('E'))+'<h3>Mada are de recuperat <span>'+eur(eM)+'</span></h3>'+tbl(ev('M'))+
+ '<h3>Alte sume</h3>'+tbl(alt)+(dn.length?'<h3>Reglate <span>doar de consultat</span></h3>'+tbl(dn):'')+
+ '<div class="frm"><select class="o_side"><option value="E">Elena are de recuperat</option><option value="M">Mada are de recuperat</option></select><select class="o_kind"><option value="ev">Eveniment</option><option value="alt">Altă sumă</option></select><input class="o_date" placeholder="Data (ex. 23.05)"><input class="o_band" placeholder="Trupa / ce este"><input class="o_amt" type="number" step="any" placeholder="Sumă"><select class="o_cur"><option value="eur">€</option><option value="lei">lei</option></select><input class="o_note w" placeholder="Notă (cine a încasat)"><button type="button" class="bt o_add w">+ Adaugă poziție</button><div class="hint w o_er"></div></div></div>';
+ var fail=function(){var e=HOST.querySelector('.o_er');if(e)e.textContent='Nu s-a salvat. Deblochează din nou secțiunea.'};
+ HOST.querySelectorAll('[data-rg]').forEach(function(b){b.onclick=function(){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Sigur?';return}var o=old();o.rows.forEach(function(r){if(r.id===b.dataset.rg)r.done=!r.done});put(o).catch(fail)}});
+ HOST.querySelectorAll('[data-ox]').forEach(function(b){b.onclick=function(){if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Sigur?';return}var o=old();o.rows=o.rows.filter(function(r){return r.id!==b.dataset.ox});put(o).catch(fail)}});
+ HOST.querySelector('.o_add').onclick=function(){var q=function(c){return HOST.querySelector(c).value},a=+q('.o_amt');if(!a){HOST.querySelector('.o_er').textContent='Completează suma.';return}var o=old();o.rows.push({id:nid(),side:q('.o_side'),kind:q('.o_kind'),date:q('.o_date').trim(),band:q('.o_band').trim(),note:q('.o_note').trim(),amt:a,cur:q('.o_cur')});put(o).catch(fail)}}
+window.WM_ASOC_UI=function(el,DATA,save){el.innerHTML='';var a=document.createElement('div');HOST=document.createElement('div');el.appendChild(a);el.appendChild(HOST);SAVE=save;FALL=DATA;base(a,DATA,save);draw()};
+/* import o singură dată, din sesiunea deblocată: WM_ASOC_OLD_IMPORT({rows:[...]}) */
+window.WM_ASOC_OLD_IMPORT=function(o){if(!o||!o.rows)return Promise.reject('format');o.rows.forEach(function(r){if(!r.id)r.id=nid()});return put({v:1,rows:o.rows})};
+})();
 </script>

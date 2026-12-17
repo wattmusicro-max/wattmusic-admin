@@ -8,3 +8,4 @@
 51-asociate-ui.html
 60-deal-trupe.html
 52-asociate-sold.html
+53-asociate-vechi.html
